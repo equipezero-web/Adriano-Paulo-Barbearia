@@ -33,8 +33,11 @@ jobs:
           "$SDKMGR" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
       - name: Instalar Bubblewrap verificado
         run: npm install --global @bubblewrap/cli@1.28.1
-      - name: Configurar SDK para o Bubblewrap
-        run: bubblewrap updateConfig --jdkPath "$JAVA_HOME" --androidSdkPath "$ANDROID_SDK_ROOT"
+      - name: Configurar SDK para o Bubblewrap sem telas interativas
+        run: |
+          mkdir -p "$HOME/.bubblewrap"
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$ANDROID_SDK_ROOT" > "$HOME/.bubblewrap/config.json"
+          bubblewrap doctor
       - name: Gerar projeto Android
         working-directory: android-play
         run: |
