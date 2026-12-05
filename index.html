@@ -997,7 +997,16 @@ async function adrianoLogin(){
       pendingRole=staff?.role||'client';
     }else{
       const {data,error}=await db.functions.invoke('ap-staff-login',{body:{username:input,password:pass,captchaToken}});
-      if(error||!data?.access_token||!data?.refresh_token)throw Error(data?.error||'Acesso interno não autorizado.');
+      if(error){
+        let reason=data?.error||'Não foi possível autenticar. Verifique os dados e tente novamente.';
+        if(error.context&&typeof error.context.json==='function'){
+          const body=await error.context.json().catch(()=>null);
+          reason=body?.error||body?.message||reason;
+        }
+        throw Error(reason);
+      }
+      if(data?.error)throw Error(data.error);
+      if(!data?.access_token||!data?.refresh_token)throw Error('Sessão interna não foi emitida. Tente entrar novamente.');
       const set=await db.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
       if(set.error)throw set.error;
       sessionUser=set.data.user;pendingRole=data.role;
