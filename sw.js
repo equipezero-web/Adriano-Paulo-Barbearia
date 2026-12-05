@@ -1,5 +1,5 @@
-const CACHE_NAME='adriano-v23-jpg-logo-site-20261205';
-const ASSETS=['./','./index.html','./manifest.json','./config.js','./icon-192.jpg','./icon-maskable-512.jpg'];
+const CACHE_NAME='adriano-v24-maskable-png-20261205';
+const ASSETS=['./','./index.html','./manifest.json','./config.js','./icon-192.jpg','./icon-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(CACHE_NAME)
     .then(c=>c.addAll(ASSETS.map(path=>new Request(path,{cache:'reload'}))))
