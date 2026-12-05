@@ -370,7 +370,7 @@ const CLOUD=!!(!PREVIEW && AP_CFG.supabaseUrl && AP_CFG.supabasePublishableKey);
 const AP_CAPTCHA_SITE_KEY=String(AP_CFG.captchaSiteKey||'').trim();
 const AP_CAPTCHA_PROVIDER=String(AP_CFG.captchaProvider||'turnstile').toLowerCase();
 const apCaptchaContainers={login:'apCaptchaLogin',register:'apCaptchaRegister',reset:'apCaptchaReset'};
-const apCaptchaWidgetIds={},apCaptchaTokens={},apCaptchaPreparing={};
+const apCaptchaWidgetIds={},apCaptchaTokens={},apCaptchaPreparing={},apCaptchaErrorCounts={};
 let apCaptchaLibraryPromise=null;
 function apCaptchaStatus(which,message='',retry=false){
  const host=document.getElementById(apCaptchaContainers[which]);if(!host)return;
@@ -452,7 +452,11 @@ async function apCaptchaPrepare(which){
    const options={
     sitekey:AP_CAPTCHA_SITE_KEY,theme:'dark',
     callback:(token)=>{
-     if(token){apCaptchaTokens[which]=String(token);apCaptchaStatus(which);}
+     if(token){
+      apCaptchaTokens[which]=String(token);
+      apCaptchaErrorCounts[which]=0;
+      apCaptchaStatus(which);
+     }
     },
     'expired-callback':()=>{
      delete apCaptchaTokens[which];
@@ -461,13 +465,19 @@ async function apCaptchaPrepare(which){
     'error-callback':(code)=>{
      delete apCaptchaTokens[which];
      const errorCode=String(code||'');
-     if(errorCode.startsWith('300')||errorCode.startsWith('600')){
-      const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
-      apCaptchaStatus(which,'Falha de segurança do Cloudflare (código '+errorCode+'). '+(ios?'No iPhone, abra pelo Safari, teste outra rede e desative temporariamente VPN, bloqueadores ou Ocultar Endereço IP, se ativados. ':'')+'Toque em Tentar novamente. A validação continua obrigatória.',true);
-     }else{
-      const suffix=errorCode?' (código '+errorCode+')':'';
-      apCaptchaStatus(which,'A verificação falhou'+suffix+'. O Cloudflare tentará novamente.',true);
+     const temporary=/^(300|600|2005)/.test(errorCode);
+     apCaptchaErrorCounts[which]=(apCaptchaErrorCounts[which]||0)+1;
+     const repeated=apCaptchaErrorCounts[which]>=2;
+     if(temporary){
+      apCaptchaStatus(which,
+       'A verificação de segurança não foi concluída'+(errorCode?' (código '+errorCode+')':'')+
+       '. O sistema tentará novamente automaticamente, sem exigir mudanças nas configurações do celular.'+
+       (repeated?' Se continuar, use Tentar novamente para reiniciar o desafio.':''),
+       repeated);
+      // Deixa o mecanismo nativo do Turnstile efetuar a nova tentativa.
+      return false;
      }
+     apCaptchaStatus(which,'Não foi possível iniciar a verificação'+(errorCode?' (código '+errorCode+')':'')+'. Entre em contato com a barbearia se persistir.',true);
      return true;
     },
     'timeout-callback':()=>{
@@ -477,11 +487,12 @@ async function apCaptchaPrepare(which){
    };
    if(AP_CAPTCHA_PROVIDER==='turnstile'){
     options.size='flexible';options.language='pt-BR';
-    options.retry='auto';options['retry-interval']=3000;
+    options.retry='auto';options['retry-interval']=8000;
     options['refresh-expired']='auto';options['refresh-timeout']='auto';
+    options['feedback-enabled']=true;
     options['unsupported-callback']=()=>{
      delete apCaptchaTokens[which];
-     apCaptchaStatus(which,'Este navegador não conseguiu executar a verificação. Tente abrir no Safari atualizado.',true);
+     apCaptchaStatus(which,'A verificação não é compatível com este navegador. Entre em contato com a barbearia para uma alternativa de atendimento.',true);
     };
    }
    const id=sdk.render(host,options);
@@ -498,12 +509,14 @@ async function apCaptchaPrepare(which){
 }
 function apCaptchaRetry(which){
  delete apCaptchaTokens[which];
+ apCaptchaErrorCounts[which]=0;
  const sdk=AP_CAPTCHA_PROVIDER==='hcaptcha'?window.hcaptcha:window.turnstile;
  const id=apCaptchaWidgetIds[which];
- if(sdk?.reset && id!==undefined){
-  try{sdk.reset(id);apCaptchaStatus(which,'Iniciando nova verificação…');return}catch(e){console.warn('CAPTCHA retry:',e)}
+ if(sdk?.remove && id!==undefined){
+  try{sdk.remove(id)}catch(e){console.warn('CAPTCHA remove:',e)}
+ }else if(sdk?.reset && id!==undefined){
+  try{sdk.reset(id);apCaptchaStatus(which,'Iniciando uma nova verificação…');return}catch(e){console.warn('CAPTCHA reset:',e)}
  }
- if(sdk?.remove && id!==undefined)try{sdk.remove(id)}catch(e){console.warn('CAPTCHA remove:',e)}
  delete apCaptchaWidgetIds[which];
  const host=document.getElementById(apCaptchaContainers[which]);
  if(host)host.replaceChildren();
@@ -516,7 +529,7 @@ function apCaptchaGet(which){
  }
  const token=apCaptchaTokens[which];
  if(!token){
-  apCaptchaStatus(which,'Conclua a verificação antes de continuar. Se ela travou, toque em Tentar novamente.',true);
+  apCaptchaStatus(which,'A verificação ainda não foi concluída. Se persistir, toque em Tentar novamente. Não é necessário desativar a privacidade do celular.',true);
   apCaptchaPrepare(which).catch(apCaptchaError);
   toast('Aguarde a confirmação da verificação de segurança.');
   return null;
