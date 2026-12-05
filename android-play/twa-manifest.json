@@ -1,0 +1,42 @@
+{
+  "packageId": "br.com.adrianopaulo.barbearia",
+  "host": "equipezero-web.github.io",
+  "name": "Adriano Paulo Barbearia",
+  "launcherName": "Adriano Paulo",
+  "display": "standalone",
+  "themeColor": "#000000",
+  "themeColorDark": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#000000",
+  "enableNotifications": false,
+  "startUrl": "/Adriano-Paulo-Barbearia/index.html",
+  "iconUrl": "https://equipezero-web.github.io/Adriano-Paulo-Barbearia/icon-maskable-512.png",
+  "maskableIconUrl": "https://equipezero-web.github.io/Adriano-Paulo-Barbearia/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "release-upload.keystore",
+    "alias": "adriano-paulo-upload"
+  },
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://equipezero-web.github.io/Adriano-Paulo-Barbearia/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://equipezero-web.github.io/Adriano-Paulo-Barbearia/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

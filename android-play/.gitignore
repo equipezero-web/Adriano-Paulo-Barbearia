@@ -1,0 +1,13 @@
+# Chaves e segredos — NUNCA comitar
+*.keystore
+*.jks
+*.pem
+*.p12
+*.pfx
+*.aab
+*.apk
+local.properties
+.gradle/
+build/
+app/build/
+node_modules/

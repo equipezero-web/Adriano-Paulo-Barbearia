@@ -1,0 +1,52 @@
+name: Android / TWA - APK para testes
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-play/**'
+      - '.github/workflows/android-twa.yml'
+permissions:
+  contents: read
+jobs:
+  apk-teste:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Configurar SDK Android
+        uses: android-actions/setup-android@v3
+      - name: Preparar SDK API 36
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - name: Instalar Bubblewrap verificado
+        run: npm install --global @bubblewrap/cli@1.28.1
+      - name: Configurar SDK para o Bubblewrap
+        run: bubblewrap updateConfig --jdkPath "$JAVA_HOME" --androidSdkPath "$ANDROID_SDK_ROOT"
+      - name: Gerar projeto Android
+        working-directory: android-play
+        run: |
+          bubblewrap update --skipVersionUpgrade --manifest="./twa-manifest.json"
+          grep -Eq 'targetSdkVersion[[:space:]]+36|targetSdk[[:space:]]+36' app/build.gradle || { echo "ERRO: targetSdk 36 ausente"; exit 1; }
+      - name: Compilar APK de teste (assinado com chave DEBUG do Android)
+        working-directory: android-play
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+      - name: Disponibilizar APK de teste
+        uses: actions/upload-artifact@v4
+        with:
+          name: Adriano-Paulo-Barbearia-APK-Teste
+          path: android-play/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
