@@ -1,4 +1,4 @@
-const CACHE_NAME='adriano-v24-maskable-png-20261205';
+const CACHE_NAME='adriano-v25-iphone-captcha-20261205';
 const ASSETS=['./','./index.html','./manifest.json','./config.js','./icon-192.jpg','./icon-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(CACHE_NAME)
