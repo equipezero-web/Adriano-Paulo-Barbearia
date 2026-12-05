@@ -460,8 +460,15 @@ async function apCaptchaPrepare(which){
     },
     'error-callback':(code)=>{
      delete apCaptchaTokens[which];
-     const suffix=code?' (código '+String(code)+')':'';
-     apCaptchaStatus(which,'A verificação falhou'+suffix+'. O Cloudflare tentará novamente.',true);
+     const errorCode=String(code||'');
+     if(errorCode.startsWith('300')||errorCode.startsWith('600')){
+      const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+      apCaptchaStatus(which,'Falha de segurança do Cloudflare (código '+errorCode+'). '+(ios?'No iPhone, abra pelo Safari, teste outra rede e desative temporariamente VPN, bloqueadores ou Ocultar Endereço IP, se ativados. ':'')+'Toque em Tentar novamente. A validação continua obrigatória.',true);
+     }else{
+      const suffix=errorCode?' (código '+errorCode+')':'';
+      apCaptchaStatus(which,'A verificação falhou'+suffix+'. O Cloudflare tentará novamente.',true);
+     }
+     return true;
     },
     'timeout-callback':()=>{
      delete apCaptchaTokens[which];
