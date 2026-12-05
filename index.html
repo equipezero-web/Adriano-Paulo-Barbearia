@@ -3,7 +3,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<meta content="#000000" name="theme-color"/><title>Adriano Paulo | Barbearia</title>
+<meta content="#000000" name="theme-color"/><link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin/><title>Adriano Paulo | Barbearia</title>
 <style>
 :root {
   color-scheme: dark;
@@ -223,6 +223,9 @@ button:hover{filter:none!important}
 @media(max-width:750px){#shopInfoCards{grid-template-columns:1fr!important}.summary{flex-wrap:wrap}.summary button{width:100%}}
 .ap-captcha-host{min-height:58px;display:flex;align-items:center;max-width:100%;overflow:visible;}
 .ap-captcha-warning{font-size:12px;line-height:1.5;color:#ffcf78;padding:8px;border:1px solid #8a6217;border-radius:8px;}
+.ap-captcha-status{font-size:12px;line-height:1.5;color:#ffcf78;margin:5px 0 12px;max-width:100%}
+.ap-captcha-status[hidden]{display:none}
+.ap-captcha-retry{display:inline-block;margin:7px 0 0 8px;padding:6px 12px;font-size:12px}
 @media(max-width:360px){.ap-captcha-host{transform:scale(.88);transform-origin:top left;margin-bottom:-7px}}
 /* A agenda da barbearia é sincronizada no servidor, sem link manual para o cliente. */
 a[href*="calendar.google.com/calendar/render"]{display:none!important}
@@ -367,51 +370,137 @@ const CLOUD=!!(!PREVIEW && AP_CFG.supabaseUrl && AP_CFG.supabasePublishableKey);
 const AP_CAPTCHA_SITE_KEY=String(AP_CFG.captchaSiteKey||'').trim();
 const AP_CAPTCHA_PROVIDER=String(AP_CFG.captchaProvider||'turnstile').toLowerCase();
 const apCaptchaContainers={login:'apCaptchaLogin',register:'apCaptchaRegister',reset:'apCaptchaReset'};
-const apCaptchaWidgetIds={},apCaptchaTokens={};
+const apCaptchaWidgetIds={},apCaptchaTokens={},apCaptchaPreparing={};
 let apCaptchaLibraryPromise=null;
+function apCaptchaStatus(which,message='',retry=false){
+ const host=document.getElementById(apCaptchaContainers[which]);if(!host)return;
+ const statusId='apCaptchaStatus-'+which;
+ let status=document.getElementById(statusId);
+ if(!status){
+  status=document.createElement('div');
+  status.id=statusId;status.className='ap-captcha-status';status.setAttribute('role','status');
+  host.insertAdjacentElement('afterend',status);
+ }
+ status.textContent=message;
+ if(retry){
+  const button=document.createElement('button');
+  button.type='button';button.className='ghost ap-captcha-retry';
+  button.textContent='Tentar novamente';
+  button.addEventListener('click',()=>apCaptchaRetry(which));
+  status.appendChild(button);
+ }
+ status.hidden=!message&&!retry;
+}
 function apCaptchaError(error){
- console.error('Falha ao carregar CAPTCHA:',error);
- toast('Não foi possível carregar a verificação de segurança. Atualize a página e tente novamente.');
+ console.warn('Verificação de segurança:',error?.message||error);
+ toast('A verificação não carregou. Use o botão "Tentar novamente" abaixo do desafio.');
 }
 function apCaptchaIsConfigured(){
  return !!AP_CAPTCHA_SITE_KEY && !AP_CAPTCHA_SITE_KEY.startsWith('COLE_') &&
  ['turnstile','hcaptcha'].includes(AP_CAPTCHA_PROVIDER);
 }
 function apCaptchaLibrary(){
+ const current=AP_CAPTCHA_PROVIDER==='hcaptcha'?window.hcaptcha:window.turnstile;
+ if(current?.render)return Promise.resolve(current);
  if(apCaptchaLibraryPromise)return apCaptchaLibraryPromise;
  const src=AP_CAPTCHA_PROVIDER==='hcaptcha'
   ?'https://js.hcaptcha.com/1/api.js?render=explicit'
   :'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
  apCaptchaLibraryPromise=new Promise((resolve,reject)=>{
   const existing=Array.from(document.scripts).find(x=>x.src===src);
-  const sdk=existing||document.createElement('script');
-  if(!existing){sdk.src=src;sdk.async=true;sdk.defer=true;}
-  const success=()=>resolve(AP_CAPTCHA_PROVIDER==='hcaptcha'?window.hcaptcha:window.turnstile);
-  sdk.addEventListener('load',success,{once:true});
-  sdk.addEventListener('error',()=>reject(new Error('Falha ao baixar CAPTCHA')),{once:true});
-  if(!existing)document.head.appendChild(sdk);
-  else if((AP_CAPTCHA_PROVIDER==='hcaptcha'?window.hcaptcha:window.turnstile))success();
+  const script=existing||document.createElement('script');
+  if(!existing){script.src=src;script.async=true;script.defer=true;}
+  let finished=false;
+  const timer=setTimeout(()=>done(new Error('Tempo esgotado ao carregar a verificação.')),18000);
+  function done(error,sdk){
+   if(finished)return;
+   finished=true;clearTimeout(timer);
+   script.removeEventListener('load',success);
+   script.removeEventListener('error',failure);
+   if(error){
+    if(!(AP_CAPTCHA_PROVIDER==='hcaptcha'?window.hcaptcha:window.turnstile)?.render)script.remove();
+    reject(error);
+   }else resolve(sdk);
+  }
+  function success(){
+   const sdk=AP_CAPTCHA_PROVIDER==='hcaptcha'?window.hcaptcha:window.turnstile;
+   if(!sdk?.render)done(new Error('Verificação de segurança não inicializada.'));
+   else done(null,sdk);
+  }
+  function failure(){done(new Error('Não foi possível baixar a verificação de segurança.'));}
+  script.addEventListener('load',success);
+  script.addEventListener('error',failure);
+  if(!existing)document.head.appendChild(script);
+  else if((AP_CAPTCHA_PROVIDER==='hcaptcha'?window.hcaptcha:window.turnstile)?.render)success();
  });
- return apCaptchaLibraryPromise;
+ return apCaptchaLibraryPromise.catch(error=>{apCaptchaLibraryPromise=null;throw error;});
 }
 async function apCaptchaPrepare(which){
  if(!CLOUD)return;
  const host=document.getElementById(apCaptchaContainers[which]);if(!host)return;
  if(!apCaptchaIsConfigured()){
-  host.textContent='Verificação de segurança indisponível: configure a Site Key pública do CAPTCHA no config.js.';
-  host.classList.add('ap-captcha-warning');return;
+  apCaptchaStatus(which,'Verificação indisponível: configure a chave pública do CAPTCHA.');return;
  }
  if(Object.prototype.hasOwnProperty.call(apCaptchaWidgetIds,which))return;
- const sdk=await apCaptchaLibrary();
- if(!sdk?.render)throw new Error('API CAPTCHA não disponível');
- const id=sdk.render(host,{
-  sitekey:AP_CAPTCHA_SITE_KEY,
-  theme:'dark',
-  callback:(token)=>{apCaptchaTokens[which]=String(token||'');},
-  'expired-callback':()=>{delete apCaptchaTokens[which]},
-  'error-callback':()=>{delete apCaptchaTokens[which]}
- });
- apCaptchaWidgetIds[which]=id;
+ if(apCaptchaPreparing[which])return apCaptchaPreparing[which];
+ const task=(async()=>{
+  apCaptchaStatus(which,'Carregando verificação de segurança…');
+  try{
+   const sdk=await apCaptchaLibrary();
+   if(Object.prototype.hasOwnProperty.call(apCaptchaWidgetIds,which))return;
+   host.replaceChildren();
+   const options={
+    sitekey:AP_CAPTCHA_SITE_KEY,theme:'dark',
+    callback:(token)=>{
+     if(token){apCaptchaTokens[which]=String(token);apCaptchaStatus(which);}
+    },
+    'expired-callback':()=>{
+     delete apCaptchaTokens[which];
+     apCaptchaStatus(which,'A verificação expirou e será renovada automaticamente.');
+    },
+    'error-callback':(code)=>{
+     delete apCaptchaTokens[which];
+     const suffix=code?' (código '+String(code)+')':'';
+     apCaptchaStatus(which,'A verificação falhou'+suffix+'. O Cloudflare tentará novamente.',true);
+    },
+    'timeout-callback':()=>{
+     delete apCaptchaTokens[which];
+     apCaptchaStatus(which,'Tempo esgotado. A verificação será reiniciada automaticamente.',true);
+    }
+   };
+   if(AP_CAPTCHA_PROVIDER==='turnstile'){
+    options.size='flexible';options.language='pt-BR';
+    options.retry='auto';options['retry-interval']=3000;
+    options['refresh-expired']='auto';options['refresh-timeout']='auto';
+    options['unsupported-callback']=()=>{
+     delete apCaptchaTokens[which];
+     apCaptchaStatus(which,'Este navegador não conseguiu executar a verificação. Tente abrir no Safari atualizado.',true);
+    };
+   }
+   const id=sdk.render(host,options);
+   if(id===undefined||id===null)throw Error('O desafio não pôde ser iniciado.');
+   apCaptchaWidgetIds[which]=id;
+   apCaptchaStatus(which);
+  }catch(error){
+   apCaptchaStatus(which,'Falha ao carregar a verificação. Verifique a conexão e tente novamente.',true);
+   throw error;
+  }
+ })();
+ apCaptchaPreparing[which]=task;
+ try{return await task}finally{if(apCaptchaPreparing[which]===task)delete apCaptchaPreparing[which];}
+}
+function apCaptchaRetry(which){
+ delete apCaptchaTokens[which];
+ const sdk=AP_CAPTCHA_PROVIDER==='hcaptcha'?window.hcaptcha:window.turnstile;
+ const id=apCaptchaWidgetIds[which];
+ if(sdk?.reset && id!==undefined){
+  try{sdk.reset(id);apCaptchaStatus(which,'Iniciando nova verificação…');return}catch(e){console.warn('CAPTCHA retry:',e)}
+ }
+ if(sdk?.remove && id!==undefined)try{sdk.remove(id)}catch(e){console.warn('CAPTCHA remove:',e)}
+ delete apCaptchaWidgetIds[which];
+ const host=document.getElementById(apCaptchaContainers[which]);
+ if(host)host.replaceChildren();
+ apCaptchaPrepare(which).catch(apCaptchaError);
 }
 function apCaptchaGet(which){
  if(!CLOUD)return '';
@@ -420,8 +509,10 @@ function apCaptchaGet(which){
  }
  const token=apCaptchaTokens[which];
  if(!token){
-  toast('Conclua a verificação de segurança antes de continuar.');
-  apCaptchaPrepare(which).catch(apCaptchaError);return null;
+  apCaptchaStatus(which,'Conclua a verificação antes de continuar. Se ela travou, toque em Tentar novamente.',true);
+  apCaptchaPrepare(which).catch(apCaptchaError);
+  toast('Aguarde a confirmação da verificação de segurança.');
+  return null;
  }
  return token;
 }
@@ -430,6 +521,7 @@ function apCaptchaReset(which){
  const sdk=AP_CAPTCHA_PROVIDER==='hcaptcha'?window.hcaptcha:window.turnstile;
  const id=apCaptchaWidgetIds[which];
  if(sdk?.reset && id!==undefined)try{sdk.reset(id)}catch(e){console.warn('CAPTCHA reset:',e)}
+ apCaptchaStatus(which);
 }
 
 const AP_GOLD='#D4AF37';
