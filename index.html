@@ -233,11 +233,28 @@ a[href*="calendar.google.com/calendar/render"]{display:none!important}
 /* Instalação do PWA dentro do perfil do cliente */
 .ap-install-panel .primary{width:100%;max-width:380px;margin-top:8px}
 .ap-install-help{white-space:pre-line;line-height:1.6;margin:14px 0 0;padding:12px;border:1px solid rgba(212,175,55,.28);border-radius:12px;background:rgba(212,175,55,.06)}
-</style></head>
+
+/* Operação, privacidade e agendamento responsivos */
+.ap-action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ap-action-row .ghost{padding:8px 13px;font-size:13px}
+.ap-hour-row{display:grid;grid-template-columns:minmax(90px,1fr) auto minmax(105px,1fr) minmax(105px,1fr) auto;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #424242}
+.ap-hour-row input[type=time]{max-width:150px;width:100%;background:#0b1320;color:#fff;border:1px solid #3b424d;border-radius:8px;padding:8px}
+.ap-editor-row{display:grid;grid-template-columns:2fr 1fr 1fr auto auto;gap:10px;align-items:end;margin:10px 0}
+.ap-editor-row .field input{width:100%;min-width:0}
+.ap-admin-box{margin:16px 0}.ap-admin-box .field{min-width:140px}
+.ap-small-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;align-items:end}
+.ap-sensitive-data{margin-top:10px;border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:12px;grid-column:1/-1}
+.ap-sensitive-data summary{color:#e4c56f;cursor:pointer;font-weight:600}
+.ap-sensitive-data .grid{margin-top:14px}
+.ap-privacy-panel a{color:#f3d783}
+.ap-privacy-panel .ghost{margin:4px 6px 4px 0}
+.ap-status-text{font-size:13px;line-height:1.6;color:#ccc}
+@media(max-width:800px){.ap-editor-row{grid-template-columns:1fr 1fr}.ap-editor-row .field:first-child{grid-column:1/-1}.ap-hour-row{grid-template-columns:1fr 1fr}.ap-hour-row>b{grid-column:1/-1}}
+</style><script defer src="ap-upgrades.js?v=32"></script></head>
 <body>
 <section id="landing"><div class="landing-card"><img alt="Adriano Paulo Barbearia" class="logo" src="icon-maskable-512.png"/><h1>ADRIANO PAULO</h1><div class="smoke"><div id="smokeText">Precisão, estilo e cuidado em cada detalhe.</div></div><div class="landing-actions"><button class="primary" onclick="openLogin()">Entrar</button><button class="ghost" onclick="openRegister()">Criar conta</button></div><p class="muted">Agendamento • atendimento premium</p></div></section>
 <div class="modal hidden" id="authModal"><div class="auth"><button class="ghost" onclick="closeAuth()" style="float:right;padding:7px 11px">×</button><img class="logo" src="icon-maskable-512.png" style="width:72px;height:72px"/><div id="loginBox"><h2>Bem-vindo à Adriano Paulo</h2><p class="muted">Entre para agendar seu próximo atendimento.</p><div class="grid"><div class="field"><label>Usuário ou e-mail</label><input id="loginUser" placeholder="Digite seu usuário ou e-mail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"/></div><div class="field"><label>Senha</label><input id="loginPass" placeholder="••••••••" type="password"/></div><div id="apCaptchaLogin" class="ap-captcha-host" aria-label="Verificação de segurança do login"></div><button class="primary" onclick="login()">Entrar</button></div><div id="apSignupNotice" class="hidden" role="status" style="margin-top:16px;padding:14px 16px;border:1px solid rgba(212,175,55,.36);background:rgba(212,175,55,.075);border-radius:16px;font-size:13px;line-height:1.6;color:var(--text,#f4efe6)">Se o e-mail for novo, enviaremos as instruções de confirmação. Verifique também o spam. Se já tiver uma conta, entre com sua senha ou recupere o acesso abaixo.</div><div class="auth-foot muted">Ainda não possui conta? <span class="link" onclick="openRegister()">Cadastre-se</span></div><div class="auth-foot muted"><span class="link" onclick="openPasswordResetFromLogin()">Esqueci minha senha</span></div></div>
-<div class="hidden" id="registerBox"><h2>Criar conta</h2><p class="muted">Preencha seus dados para continuar.</p><div class="grid"><div class="field"><label>Nome completo</label><input id="regName"/></div><div class="field"><label>E-mail</label><input autocomplete="email" id="regEmail" placeholder="seuemail@exemplo.com" type="email"/></div><div class="field"><label>Telefone</label><input id="regPhone" inputmode="tel"/></div><div class="field"><label>Data de nascimento</label><input id="regBirth" type="date"/></div><div class="field"><label>Como conheceu a barbearia?</label><select id="regSource"><option value="">Selecione</option><option>Fachada da loja</option><option>Google</option><option>Indicação</option><option>Instagram</option><option>Site</option></select></div><div class="field"><label>Crie uma senha</label><input id="regPass" type="password"/></div><div id="apCaptchaRegister" class="ap-captcha-host" aria-label="Verificação de segurança do cadastro"></div><button class="primary" onclick="register()">Concluir cadastro</button></div><div class="auth-foot muted">Já tem conta? <span class="link" onclick="openLogin()">Entrar</span></div></div></div></div>
+<div class="hidden" id="registerBox"><h2>Criar conta</h2><p class="muted">Preencha seus dados para continuar.</p><div class="grid"><div class="field"><label>Nome completo</label><input id="regName"/></div><div class="field"><label>E-mail</label><input autocomplete="email" id="regEmail" placeholder="seuemail@exemplo.com" type="email"/></div><div class="field"><label>Telefone</label><input id="regPhone" inputmode="tel"/></div><div class="field"><label>Data de nascimento (opcional)</label><input id="regBirth" type="date"/></div><div class="field"><label>Como conheceu a barbearia? (opcional)</label><select id="regSource"><option value="">Selecione</option><option>Fachada da loja</option><option>Google</option><option>Indicação</option><option>Instagram</option><option>Site</option></select></div><div class="field"><label>Crie uma senha</label><input id="regPass" type="password"/></div><div id="apCaptchaRegister" class="ap-captcha-host" aria-label="Verificação de segurança do cadastro"></div><button class="primary" onclick="register()">Concluir cadastro</button></div><div class="auth-foot muted">Já tem conta? <span class="link" onclick="openLogin()">Entrar</span></div></div></div></div>
 <div class="hidden" id="app"><aside class="sidebar"><div class="side-brand"><img src="icon-maskable-512.png"/><div><div class="brand">AP</div><small class="muted">BARBEARIA</small></div></div><nav class="nav"><button class="active" data-sec="home" onclick="go('home',this)">⌂ <span>Início</span></button><button data-sec="appointments" onclick="go('appointments',this)">◷ <span>Agendamentos</span></button><button data-sec="club" onclick="go('club',this)">◇ <span>Barbearia</span></button><button data-sec="plans" onclick="go('plans',this)">▣ <span>Planos</span></button><button data-sec="profile" onclick="go('profile',this)">○ <span>Perfil</span></button></nav><button class="ghost logout" onclick="logout()">Sair</button></aside>
 <main class="main"><header class="topbar"><div><b id="hello">Olá</b><div class="muted">Sua experiência Adriano Paulo começa aqui.</div></div><div class="avatar" id="topAvatar">AP</div></header>
 <section class="section active" id="home">
@@ -249,7 +266,7 @@ a[href*="calendar.google.com/calendar/render"]{display:none!important}
 <div class="step"><h3>2. Selecione a data</h3><p class="muted">Segunda a sábado, das 08h às 20h. Domingos indisponíveis.</p><div class="field" style="max-width:300px"><input id="datePick" onchange="renderSlots()" type="date"/></div></div>
 <div class="step"><h3>3. Horários disponíveis</h3><div class="slots" id="slots"><span class="muted">Escolha os serviços e a data para ver os horários.</span></div></div>
 <div class="summary hidden" id="bookingSummary"><div><small class="muted">Total presencial</small><div class="price" id="total">R$ 0,00</div><small class="muted" id="durationTotal">Duração estimada</small></div><button class="primary" disabled="" id="bookBtn" onclick="book()">Confirmar agendamento</button></div>
-<p class="muted" id="scheduleNotice" role="status"></p>
+<p class="muted" id="scheduleNotice" role="status"></p><p class="muted" id="apBookingRules" role="status">Carregando regras da agenda...</p>
 </div>
 </section>
 <section class="section" id="appointments"><h1 class="section-title">Agendamentos</h1><p class="muted">Próximos atendimentos e histórico completo.</p><div class="cards" id="appointmentList" style="grid-template-columns:1fr"></div></section>
@@ -258,17 +275,17 @@ a[href*="calendar.google.com/calendar/render"]{display:none!important}
 <div class="cards" id="shopInfoCards" style="grid-template-columns:1fr 1fr"></div>
 <h2>Nosso espaço</h2><p class="muted">Conheça o ambiente da Adriano Paulo Barbearia.</p>
 <div class="gallery" id="clientShopGallery"><div class="muted">As fotos do espaço aparecerão aqui.</div></div>
-<div class="card" style="margin-top:18px"><h3>Funcionamento</h3><p><strong>Segunda a sábado:</strong> 08h às 20h</p><p class="muted"><strong>Domingo:</strong> fechado</p><p class="muted">Atendimento mediante disponibilidade de horários.</p></div>
+<div class="card" style="margin-top:18px"><h3>Funcionamento</h3><div id="apShopHours" class="muted">Horários atualizados pela barbearia.</div><p class="muted">Atendimento mediante disponibilidade.</p></div>
 </section>
 <section class="section" id="plans"><h1 class="section-title">Planos</h1><p class="muted">Confira as opções cadastradas pela barbearia.</p><div class="plan-grid" id="planGrid"></div></section>
-<section class="section" id="profile"><h1 class="section-title">Perfil</h1><p class="muted">Seus dados, segurança e integrações.</p><div class="profile-grid"><div class="card"><div class="profile-photo"><div class="avatar" id="profileAvatar">AP</div><div><h3>Foto de perfil</h3><input accept="image/*" id="photoInput" onchange="setPhoto(this)" type="file"/></div></div><div class="grid" style="margin-top:18px"><div class="field"><label>Nome completo</label><input id="pName"/></div><div class="field"><label>E-mail</label><input id="pEmail" type="email"/></div><div class="field"><label>Telefone</label><input id="pPhone"/></div><div class="field"><label>Data de nascimento</label><input id="pBirth" type="date"/></div><div class="field"><label>CPF</label><input id="pCpf"/></div><div class="field"><label>CEP</label><input id="pCep" onblur="lookupCep()"/></div><div class="field"><label>Rua</label><input id="pStreet"/></div><div class="field"><label>Número</label><input id="pNumber"/></div><div class="field"><label>Bairro</label><input id="pDistrict"/></div><div class="field"><label>Cidade</label><input id="pCity"/></div><div class="field"><label>Estado</label><input id="pState"/></div><div class="field"><label>Complemento (opcional)</label><input id="pComp"/></div><button class="primary" onclick="saveProfile()">Salvar alterações</button></div></div><div><div class="card"><h3>Segurança da conta</h3><div class="switch"><div><b>Autenticação em Dois Fatores</b><div class="muted">Use Google Authenticator ou Authy.</div></div><button class="ghost" onclick="activateMFA()">Ativar 2FA</button></div><div class="switch"><div><b>Senha</b><div class="muted">Altere sua senha de acesso.</div></div><button class="ghost" onclick="changePassword()">Alterar Senha</button></div><div class="switch"><div><b>Sessões Ativas</b><div class="muted">Este navegador • sessão atual</div></div><span class="pill">Ativa</span></div></div><div class="card" style="margin-top:16px"><h3>Integrações</h3><div class="switch"><div><b>Google Agenda</b><div class="muted">Agenda da barbearia: sincronização pelo backend quando configurada.</div></div><button class="ghost" onclick="showCalendarStatus()">Ver integração</button></div><div class="switch"><div><b>Notificações</b><div class="muted">Receba lembretes e novidades.</div></div><button class="toggle on" id="notifToggle" onclick="this.classList.toggle('on')"></button></div></div><div class="card ap-install-panel" style="margin-top:16px">
+<section class="section" id="profile"><h1 class="section-title">Perfil</h1><p class="muted">Seus dados, segurança e integrações.</p><div class="profile-grid"><div class="card"><div class="profile-photo"><div class="avatar" id="profileAvatar">AP</div><div><h3>Foto de perfil</h3><input accept="image/*" id="photoInput" onchange="setPhoto(this)" type="file"/></div></div><div class="grid" style="margin-top:18px"><div class="field"><label>Nome completo</label><input id="pName"/></div><div class="field"><label>E-mail</label><input id="pEmail" type="email"/></div><div class="field"><label>Telefone</label><input id="pPhone"/></div><div class="field"><label>Data de nascimento</label><input id="pBirth" type="date"/></div><details class="ap-sensitive-data"><summary>Dados adicionais opcionais (CPF e endereço)</summary><p class="muted">Preencha apenas se forem necessários ao seu atendimento. Esses campos não são necessários para reservar.</p><div class="grid"><div class="field"><label>CPF (opcional)</label><input id="pCpf" autocomplete="off"/></div><div class="field"><label>CEP</label><input id="pCep" onblur="lookupCep()"/></div><div class="field"><label>Rua</label><input id="pStreet"/></div><div class="field"><label>Número</label><input id="pNumber"/></div><div class="field"><label>Bairro</label><input id="pDistrict"/></div><div class="field"><label>Cidade</label><input id="pCity"/></div><div class="field"><label>Estado</label><input id="pState"/></div><div class="field"><label>Complemento (opcional)</label><input id="pComp"/></div></div></details><button class="primary" onclick="saveProfile()">Salvar alterações</button></div></div><div><div class="card"><h3>Segurança da conta</h3><div class="switch"><div><b>Autenticação em Dois Fatores</b><div class="muted">Use Google Authenticator ou Authy.</div></div><button class="ghost" onclick="activateMFA()">Ativar 2FA</button></div><div class="switch"><div><b>Senha</b><div class="muted">Altere sua senha de acesso.</div></div><button class="ghost" onclick="changePassword()">Alterar Senha</button></div><div class="switch"><div><b>Sessão atual</b><div class="muted">Veja o estado de autenticação e 2FA.</div></div><button class="ghost" onclick="apShowSession()">Ver estado</button></div><p id="apSessionStatus" class="ap-status-text" role="status">Carregando sessão...</p><button class="ghost" onclick="apLogoutEverywhere()">Encerrar sessões em todos os dispositivos</button></div><div class="card" style="margin-top:16px"><h3>Integrações</h3><div class="switch"><div><b>Google Agenda</b><div class="muted">Agenda da barbearia: sincronização pelo backend quando configurada.</div></div><button class="ghost" onclick="showCalendarStatus()">Ver integração</button></div><div class="switch"><div><b>Lembretes de agendamento</b><div class="muted">Avisos com o aplicativo aberto. Também é possível adicionar cada atendimento ao calendário do celular.</div></div><button type="button" class="toggle" id="notifToggle" aria-label="Ativar ou desativar lembretes" aria-pressed="false" onclick="apToggleNotifications()"></button></div><p id="apNotifStatus" class="ap-status-text" role="status">Preferência de notificações ainda não carregada.</p></div><div class="card ap-install-panel" style="margin-top:16px">
 <h3>Aplicativo da Barbearia</h3>
 <p class="muted">Acesse seus agendamentos com um toque na tela inicial do celular, sem precisar da loja de aplicativos.</p>
 <button class="primary" type="button" id="apInstallButton" onclick="apInstallApp()">↓ Instalar aplicativo</button>
 <p class="muted ap-install-help" id="apInstallHelp" role="status" aria-live="polite" hidden></p>
-</div></div></div><button class="ghost profile-logout-mobile" onclick="logout()">Sair da minha conta</button></section>
+</div><div class="card ap-privacy-panel" style="margin-top:16px"><h3>Privacidade e meus dados</h3><p class="muted">Confira o uso das suas informações e solicite atendimento aos seus direitos. A solicitação não apaga automaticamente uma conta compartilhada entre serviços.</p><p><a href="privacidade.html" target="_blank" rel="noopener">Ler política de privacidade</a></p><button class="ghost" onclick="apExportMyData()">Baixar meus dados</button><button class="ghost" onclick="apRequestPrivacy('access')">Solicitar acesso aos dados</button><button class="ghost" onclick="apRequestPrivacy('delete_barbershop')">Solicitar exclusão dos dados da Barbearia</button><p class="ap-status-text" id="apPrivacyStatus" role="status">Nenhuma solicitação registrada.</p></div></div></div><button class="ghost profile-logout-mobile" onclick="logout()">Sair da minha conta</button></section>
 </main></div>
-<div class="admin-shell hidden" id="adminApp"><aside class="admin-sidebar"><div class="side-brand"><img src="icon-maskable-512.png"/><div><div class="brand">ADRIANO ADM</div><small class="muted">GESTÃO</small></div></div><nav class="nav"><button class="active" data-adm="admDash" onclick="adminGo('admDash',this)">▦ <span>Dashboard</span></button><button data-adm="admAppointments" onclick="adminGo('admAppointments',this)">◷ <span>Agendamentos</span></button><button data-adm="admClub" onclick="adminGo('admClub',this)">◇ <span>Barbearia</span></button><button data-adm="admPlans" onclick="adminGo('admPlans',this)">▣ <span>Planos</span></button><button data-adm="admHistory" onclick="adminGo('admHistory',this)">↺ <span>Histórico</span></button></nav><button class="ghost logout" onclick="adminLogout()">Sair</button></aside><main class="admin-main"><header class="topbar"><div><b>Administração Adriano Paulo Barbearia</b><div class="muted">Faturamento, serviços e agenda</div></div><span class="pill">ADMIN</span></header>
+<div class="admin-shell hidden" id="adminApp"><aside class="admin-sidebar"><div class="side-brand"><img src="icon-maskable-512.png"/><div><div class="brand">ADRIANO ADM</div><small class="muted">GESTÃO</small></div></div><nav class="nav"><button class="active" data-adm="admDash" onclick="adminGo('admDash',this)">▦ <span>Dashboard</span></button><button data-adm="admAppointments" onclick="adminGo('admAppointments',this)">◷ <span>Agendamentos</span></button><button data-adm="admClub" onclick="adminGo('admClub',this)">◇ <span>Barbearia</span></button><button data-adm="admPlans" onclick="adminGo('admPlans',this)">▣ <span>Planos</span></button><button data-adm="admSettings" onclick="adminGo('admSettings',this)">⚙ <span>Serviços e agenda</span></button><button data-adm="admHistory" onclick="adminGo('admHistory',this)">↺ <span>Histórico</span></button></nav><button class="ghost logout" onclick="adminLogout()">Sair</button></aside><main class="admin-main"><header class="topbar"><div><b>Administração Adriano Paulo Barbearia</b><div class="muted">Faturamento, serviços e agenda</div></div><span class="pill">ADMIN</span></header>
 <section class="section active" id="admDash"><div class="card" style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><b>Google Agenda</b><div class="muted">Sincronizar reservas pendentes com a agenda da barbearia.</div></div><button class="ghost" onclick="syncCalendarNow()">Sincronizar agenda</button></div><h1 class="section-title">Visão geral</h1><p class="muted">Indicadores calculados a partir dos atendimentos concluídos.</p><div class="cards" id="admMetrics"></div><div class="cards" id="admExtraMetrics" style="margin-top:16px"></div><div class="cards" style="margin-top:16px"><div class="card"><h3>Plano em destaque</h3><div id="topPlan"></div></div></div><div class="card" style="margin-top:16px"><h3>Serviços mais realizados — mês atual</h3><div id="serviceRanking"></div></div></section>
 <section class="section" id="admAppointments"><h1 class="section-title">Agendamentos</h1><p class="muted">Ao concluir um atendimento, ele passa automaticamente para o histórico do cliente e entra no faturamento.</p><div class="card" style="overflow:auto"><table class="admin-table"><thead><tr><th>Cliente</th><th>Data</th><th>Serviços</th><th>Total</th><th>Status</th><th>Ação</th></tr></thead><tbody id="admApptRows"></tbody></table></div></section>
 <section class="section" id="admClub">
@@ -286,6 +303,32 @@ a[href*="calendar.google.com/calendar/render"]{display:none!important}
 <button class="primary" onclick="addReview()" style="margin-top:10px">Adicionar comentário</button><div class="grid" id="reviewAdminList" style="margin-top:14px"></div></div></div></div>
 </section>
 <section class="section" id="admPlans"><h1 class="section-title">Planos</h1><p class="muted">Altere nome, descrição, preço, vagas e assinantes. Salve cada plano para refletir as alterações no catálogo.</p><div class="plan-grid" id="admPlanGrid"></div></section>
+
+<section class="section" id="admSettings">
+<h1 class="section-title">Serviços e agenda</h1>
+<p class="muted">Gerencie o catálogo e os horários. Alterações exigem sessão ADM com 2FA validado.</p>
+<div class="card ap-admin-box"><h3>Catálogo de serviços</h3><p class="muted">Serviços inativos não são oferecidos a novos clientes. Agendamentos existentes mantêm o preço e a duração confirmados.</p><div id="apServiceRows"></div>
+<h4>Novo serviço</h4><div class="ap-small-grid"><div class="field"><label>Nome</label><input id="apNewServiceName" maxlength="110"/></div>
+<div class="field"><label>Preço (R$)</label><input id="apNewServicePrice" type="number" min="0" step="0.01"/></div>
+<div class="field"><label>Duração (minutos)</label><input id="apNewServiceDuration" type="number" min="5" max="480" step="5" value="30"/></div>
+<button class="primary" onclick="apCreateService()">Adicionar serviço</button></div></div>
+<div class="card ap-admin-box"><h3>Horários de atendimento</h3><div id="apHoursRows"></div></div>
+<div class="card ap-admin-box"><h3>Regras de agendamento</h3>
+<div class="ap-small-grid">
+<div class="field"><label>Antecedência máxima (dias)</label><input id="apRule_max_advance_days" type="number" min="1" max="365"/></div>
+<div class="field"><label>Reservas futuras por cliente</label><input id="apRule_max_open_bookings" type="number" min="1" max="20"/></div>
+<div class="field"><label>Antecedência mínima (minutos)</label><input id="apRule_min_notice_minutes" type="number" min="0" max="10080"/></div>
+<div class="field"><label>Intervalo de início (minutos)</label><select id="apRule_slot_step"><option value="15">15</option><option value="30">30</option><option value="60">60</option></select></div></div>
+<button class="primary" onclick="apSaveRules()">Salvar regras</button></div>
+<div class="card ap-admin-box"><h3>Fechamentos excepcionais</h3>
+<p class="muted">Datas já reservadas devem ser tratadas individualmente com os clientes antes de bloquear novos agendamentos.</p>
+<div class="ap-small-grid"><div class="field"><label>Data</label><input id="apCloseDay" type="date"/></div>
+<div class="field"><label>Motivo</label><input id="apCloseReason" maxlength="160" placeholder="Feriado / manutenção"/></div>
+<button class="ghost" onclick="apAddClosure()">Bloquear data</button></div><div id="apClosuresList"></div></div>
+<div class="card ap-admin-box"><h3>Solicitações de privacidade</h3>
+<p class="muted">Pedidos de eliminação devem ser analisados e executados conforme a legislação. A marcação “Em análise” não apaga informações.</p>
+<div id="apAdminPrivacyRequests"></div></div>
+</section>
 <section class="section" id="admHistory"><h1 class="section-title">Histórico mensal</h1><p class="muted">Resumo permanente dos meses anteriores e do mês atual.</p><div class="grid" id="monthHistory"></div></section>
 </main></div>
 <div class="reception-shell hidden" id="receptionApp">
@@ -651,10 +694,15 @@ function isTaken(day,start,duration){
   return overlaps(start,start+duration,aStart,aEnd);
 })}
 function isValidSlot(day,time,duration){
-  if(!isDateInFuture(day)||!openDate(day)||duration<=0)return false;
+  if(!isDateInFuture(day)||duration<=0)return false;
+  if(!CLOUD&&!openDate(day))return false;
+  const setting=window.apScheduleState||{date:'',closed:false,openMin:480,closeMin:1200,step:15,minNotice:0};
+  if(CLOUD && (!window.apCatalogReady||setting.date!==day||setting.closed))return false;
   const start=minutes(time),end=start+duration;
-  if(start<8*60||end>20*60)return false;
-  if(day===dateRecife() && time<=timeRecife())return false;
+  if(start<(CLOUD?setting.openMin:480)||end>(CLOUD?setting.closeMin:1200))return false;
+  if(CLOUD && start%Number(setting.step||15)!==0)return false;
+  const stamp=new Date(day+'T'+time+':00-03:00').getTime();
+  if(!Number.isFinite(stamp)||stamp<Date.now()+(CLOUD?Number(setting.minNotice||0):0)*60000)return false;
   return !isTaken(day,start,duration);
 }
 function users(){
@@ -695,12 +743,13 @@ function toggleService(button,id){
 function validate(){
   const summary=el('bookingSummary');
   if(summary)summary.classList.toggle('hidden',!state.services.length);
-  el('bookBtn').disabled=!(state.services.length&&state.date&&state.time&&isValidSlot(state.date,state.time,durationOf(state.services)));
+  el('bookBtn').disabled=!(state.services.length&&state.date&&state.time&&(!CLOUD||window.apCatalogReady)&&isValidSlot(state.date,state.time,durationOf(state.services)));
 }
 function renderAvailableSlots(){
   const box=el('slots');box.replaceChildren();
   const dur=durationOf(state.services);let count=0;
-  for(let minute=8*60;minute+dur<=20*60;minute+=15){
+  const conf=window.apScheduleState||{openMin:480,closeMin:1200,step:15};
+  for(let minute=(CLOUD?conf.openMin:480);minute+dur<=(CLOUD?conf.closeMin:1200);minute+=(CLOUD?Number(conf.step||15):15)){
     const time=minuteLabel(minute),button=document.createElement('button');
     button.type='button';button.className='slot';button.textContent=time;
     button.disabled=!isValidSlot(state.date,time,dur);
@@ -717,9 +766,9 @@ async function renderSlots(){
   const sequence=++apAvailabilitySeq;
   if(!state.services.length||!state.date){box.textContent='Escolha os serviços e a data.';validate();return}
   if(!isDateInFuture(state.date)){box.textContent='Selecione uma data válida a partir de hoje.';validate();return}
-  if(!openDate(state.date)){box.textContent='A barbearia não realiza atendimentos aos domingos.';validate();return}
+  if(!CLOUD&&!openDate(state.date)){box.textContent='A barbearia não atende neste dia.';validate();return}
   if(CLOUD){
-    apBlockedDay='';apBlockedIntervals=[];
+    apBlockedDay='';apBlockedIntervals=[];window.apScheduleState.date='';
     box.textContent='Consultando horários disponíveis…';
     el('bookBtn').disabled=true;
     try{
@@ -729,6 +778,8 @@ async function renderSlots(){
       if(sequence!==apAvailabilitySeq)return;
       apBlockedDay=date;
       apBlockedIntervals=data.blocked;
+      window.apScheduleState={date,closed:!!data.closed,openMin:minutes(data.open_time),closeMin:minutes(data.close_time),step:Number(data.slot_step)||15,minNotice:Number(data.min_notice_minutes)||0,maxDays:Number(data.max_advance_days)||60};
+      if(data.closed){box.textContent='A barbearia está fechada nesta data.';updateStatus('scheduleNotice','Selecione outra data.');validate();return;}
     }catch(e){
       if(sequence!==apAvailabilitySeq)return;
       box.textContent='Não foi possível consultar a agenda. Tente novamente.';
@@ -1014,8 +1065,8 @@ async function register(){return adrianoRegister()}
 async function adrianoRegister(){
   const name=el('regName').value.trim(),email=el('regEmail').value.trim().toLowerCase(),phone=el('regPhone').value.trim(),
     birth=el('regBirth').value,source=el('regSource').value,password=el('regPass').value;
-  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!phone||!birth||!source||password.length<8){
-    toast('Preencha todos os campos. A senha deve ter ao menos 8 caracteres.');return;
+  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!phone||password.length<8){
+    toast('Informe nome, e-mail, telefone e uma senha de pelo menos 8 caracteres.');return;
   }
   if(!CLOUD&&!PREVIEW){toast('Cadastro indisponível: configure primeiro o Supabase no config.js.');return}
   if(PREVIEW){
@@ -1373,4 +1424,12 @@ window.addEventListener('DOMContentLoaded',bootAdrianoApp);
 <div class="hidden" id="mfaQrContainer" style="text-align:center"><img alt="QR Code para configurar autenticação" id="mfaQr" style="width:200px;max-width:100%;background:#fff;padding:12px;border-radius:10px"/><div><small class="muted" id="mfaSecret"></small></div></div>
 <div class="field"><label>Código de 6 dígitos</label><input autocomplete="one-time-code" id="mfaCode" inputmode="numeric" maxlength="6" placeholder="000000" type="text"/></div>
 <button class="primary" onclick="confirmMfa()">Verificar código</button><p class="muted" id="mfaMessage" role="status"></p></div></div>
+
+<div class="modal hidden" id="apRescheduleModal" role="dialog" aria-modal="true" aria-label="Reagendar atendimento"><div class="auth">
+<button class="ghost" onclick="apCloseReschedule()" style="float:right" aria-label="Fechar">×</button>
+<h2>Reagendar atendimento</h2><p class="muted">Selecione uma data e um horário livre. A duração dos serviços permanece a mesma.</p>
+<div class="field"><label>Nova data</label><input type="date" id="apRescheduleDate" onchange="apLoadRescheduleSlots()"/></div>
+<div class="field"><label>Novo horário</label><select id="apRescheduleTime"></select></div>
+<p id="apRescheduleHint" class="muted" role="status"></p>
+<button class="primary" type="button" id="apRescheduleSubmit" onclick="apConfirmReschedule()">Confirmar reagendamento</button></div></div>
 </body></html>
