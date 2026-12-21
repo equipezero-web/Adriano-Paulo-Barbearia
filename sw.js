@@ -1,4 +1,4 @@
-const CACHE_NAME='adriano-v30-ios-standalone-20261208';
+const CACHE_NAME='adriano-v31-install-profile-20261220';
 const ASSETS=['./','./index.html','./manifest.json','./config.js','./icon-192.jpg','./icon-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(CACHE_NAME)
