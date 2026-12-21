@@ -1,4 +1,4 @@
-const CACHE_NAME='adriano-v32-client-agenda-privacy-20261220';
+const CACHE_NAME='adriano-v33-operacao-seguranca-20261220';
 const ASSETS=['./','./index.html','./manifest.json','./config.js','./ap-upgrades.js','./privacidade.html','./icon-192.jpg','./icon-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(CACHE_NAME)
