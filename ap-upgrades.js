@@ -351,7 +351,7 @@ window.apLogoutEverywhere=async function(){
   if(!confirm('Encerrar TODAS as sessões desta conta Supabase, inclusive em outros dispositivos e aplicativos que compartilhem o login?'))return;
   const {error}=await db.auth.signOut({scope:'global'});
   if(error)return notify('Não foi possível encerrar todas as sessões: '+error.message);
-  notify('Sessões encerradas. Acesse novamente para continuar.');
+  notify('Solicitação de encerramento feita. Outras sessões podem continuar até os tokens existentes expirarem.');
 };
 async function loadRequests(){
   if(!cloud())return;
