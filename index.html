@@ -433,7 +433,13 @@ const plans=[
 {n:'Barba ILIMITADA',p:'89,90',v:4,b:['Barba — 100% OFF • GRÁTIS • 100 gratuitos por mês','Serviços extras — 10% OFF','Cosméticos — 10% OFF','Agenda liberada com 7 dias de antecedência']}
 ];planGrid.innerHTML=plans.map(x=>`<article class="card">${x.best?'<span class="pill" style="background:#ffd21c;color:#07121c;border-color:#ffd21c;font-weight:900">MAIS VENDIDO</span> ':''}<span class="pill">${x.v} vagas restantes</span><h2>${x.n}</h2><div class="price">R$ ${x.p}</div><div class="muted">por mês • vigência indeterminada</div><ul class="benefits">${x.b.map(b=>'<li>'+b+'</li>').join('')}<li>Agenda liberada com 7 dias de antecedência</li></ul><button class="primary" onclick="toast('Plano preparado para integração de assinatura/pagamento.')">Quero este plano</button><p class="muted"><small>Termos de uso disponíveis antes da contratação.</small></p></article>`).join('');
 function fillProfile(){let u=users()[current()],p=u.profile||{};pName.value=u.name;pEmail.value=u.email;pPhone.value=u.phone;pBirth.value=u.birth;['Cpf','Cep','Street','Number','District','City','State','Comp'].forEach(k=>document.getElementById('p'+k).value=p[k.toLowerCase()]||'');if(p.photo)setPhotoUI(p.photo)}function saveProfile(){let all=users(),u=all[current()],old=current(),newEmail=pEmail.value.trim().toLowerCase();u.name=pName.value.trim();u.email=newEmail;u.phone=pPhone.value.trim();u.birth=pBirth.value;u.profile={...(u.profile||{}),cpf:pCpf.value,cep:pCep.value,street:pStreet.value,number:pNumber.value,district:pDistrict.value,city:pCity.value,state:pState.value,comp:pComp.value};if(newEmail!==old){delete all[old];all[newEmail]=u;localStorage.setItem('mh_current',newEmail)}else all[old]=u;saveUsers(all);hello.textContent='Olá, '+u.name.split(' ')[0];toast('Alterações salvas.')}
-async function lookupCep(){let cep=pCep.value.replace(/\D/g,'');if(cep.length!==8)return;try{let r=await fetch('https://viacep.com.br/ws/'+cep+'/json/');let d=await r.json();if(d.erro)return toast('CEP não encontrado.');pStreet.value=d.logradouro||'';pDistrict.value=d.bairro||'';pCity.value=d.localidade||'';pState.value=d.uf||''}catch(e){toast('Não foi possível consultar o CEP agora.')}}function setPhoto(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let all=users(),u=all[current()];u.profile={...(u.profile||{}),photo:r.result};all[current()]=u;saveUsers(all);setPhotoUI(r.result)};r.readAsDataURL(f)}function setPhotoUI(src){profileAvatar.innerHTML=`<img src="${src}">`;topAvatar.innerHTML=`<img src="${src}">`}function changePassword(){let n=prompt('Digite a nova senha (mínimo 6 caracteres):');if(!n)return;if(n.length<6)return toast('A senha precisa ter pelo menos 6 caracteres.');let all=users();all[current()].pass=n;saveUsers(all);toast('Senha alterada neste protótipo.')}function demoIntegration(x){toast(x+' requer integração segura no backend antes de ser ativado.')}function toast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(window.tt);window.tt=setTimeout(()=>e.classList.add('hidden'),3200)}
+async function lookupCep(){let cep=pCep.value.replace(/\D/g,'');if(cep.length!==8)return;try{let r=await fetch('https://viacep.com.br/ws/'+cep+'/json/');let d=await r.json();if(d.erro)return toast('CEP não encontrado.');pStreet.value=d.logradouro||'';pDistrict.value=d.bairro||'';pCity.value=d.localidade||'';pState.value=d.uf||''}catch(e){toast('Não foi possível consultar o CEP agora.')}}function setPhoto(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let all=users(),u=all[current()];u.profile={...(u.profile||{}),photo:r.result};all[current()]=u;saveUsers(all);setPhotoUI(r.result)};r.readAsDataURL(f)}function setPhotoUI(src){
+  for(const container of [profileAvatar,topAvatar]){
+    container.replaceChildren();
+    if(src){const img=document.createElement('img');img.src=src;img.alt='Foto de perfil';container.appendChild(img);}
+    else container.textContent='AP';
+  }
+}function changePassword(){let n=prompt('Digite a nova senha (mínimo 6 caracteres):');if(!n)return;if(n.length<6)return toast('A senha precisa ter pelo menos 6 caracteres.');let all=users();all[current()].pass=n;saveUsers(all);toast('Senha alterada neste protótipo.')}function demoIntegration(x){toast(x+' requer integração segura no backend antes de ser ativado.')}function toast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(window.tt);window.tt=setTimeout(()=>e.classList.add('hidden'),3200)}
 
 // Credenciais da equipe são verificadas exclusivamente no Supabase (Edge Function).
 const defaultStaff=[{name:'Sem preferência',branch:'Principal',quality:'Atendimento Adriano Paulo',specialty:'Serviços da barbearia',photo:''}];
@@ -1166,9 +1172,22 @@ async function loadCloudUser(user){
     if(!result.error)profile=result.data;
   }
   if(error)throw error;
+  const signedAvatar=await apPrivateAvatarUrl(profile?.avatar_url||'');
   cloudUser={name:profile?.full_name||user.user_metadata?.full_name||'Cliente',email:user.email,
     phone:profile?.phone||user.user_metadata?.phone||'',birth:profile?.birth||user.user_metadata?.birth||'',source:profile?.source||'',
-    profile:{cpf:profile?.cpf||'',cep:profile?.cep||'',street:profile?.street||'',number:profile?.house_number||'',district:profile?.district||'',city:profile?.city||'',state:profile?.state||'',comp:profile?.complement||'',photo:profile?.avatar_url||''}};
+    profile:{cpf:profile?.cpf||'',cep:profile?.cep||'',street:profile?.street||'',number:profile?.house_number||'',district:profile?.district||'',city:profile?.city||'',state:profile?.state||'',comp:profile?.complement||'',photo:signedAvatar}};
+}
+async function apPrivateAvatarUrl(value){
+  if(!CLOUD||!value)return '';
+  let path=String(value),legacy='/object/public/ap-avatars/';
+  if(path.startsWith('https://')){
+    const index=path.indexOf(legacy);
+    if(index<0)return '';
+    path=decodeURIComponent(path.slice(index+legacy.length).split('?')[0]);
+  }
+  if(!/^[0-9a-f-]{36}\/avatar-[A-Za-z0-9.-]+$/.test(path))return '';
+  const {data,error}=await db.storage.from('ap-avatars').createSignedUrl(path,3600);
+  return !error&&data?.signedUrl?data.signedUrl:'';
 }
 function remoteAppointment(a){
   return {id:a.id,email:a.profiles?.email||a.customer_email||cloudUser?.email||'',branch:'Principal',pro:SOLO_BARBER,
@@ -1179,7 +1198,19 @@ async function loadCloudBookings(){
   const {data,error}=await db.from('ap_appointments').select('*,profiles:customer_id(email,full_name,phone,avatar_url)').order('starts_at',{ascending:false});
   if(error)throw error;
   cloudAppointments=(data||[]).map(x=>remoteAppointment(x));
-  (data||[]).forEach(a=>{if(a.profiles?.email)cloudProfiles[a.profiles.email]={name:a.profiles.full_name,email:a.profiles.email,phone:a.profiles.phone,profile:{photo:a.profiles.avatar_url}}});
+  // URLs privadas temporárias para clientes/recepção/ADM autorizados.
+  const avatars=new Map();
+  for(const row of data||[]){
+    const source=row.profiles?.avatar_url||'';
+    if(source&&!avatars.has(source))avatars.set(source,apPrivateAvatarUrl(source).catch(()=>''));
+  }
+  const ready=new Map(await Promise.all([...avatars].map(async([src,promise])=>[src,await promise])));
+  (data||[]).forEach(a=>{
+    if(a.profiles?.email)cloudProfiles[a.profiles.email]={
+      name:a.profiles.full_name,email:a.profiles.email,phone:a.profiles.phone,
+      profile:{photo:ready.get(a.profiles.avatar_url)||''}
+    };
+  });
   if(el('app')&&!el('app').classList.contains('hidden')){renderAppointments();renderSlots()}
   if(!el('adminApp').classList.contains('hidden'))renderAdminAll();
   if(!el('receptionApp').classList.contains('hidden'))renderReception();
@@ -1225,15 +1256,20 @@ async function saveProfile(){
   all[current()]=u;saveUsers(all);el('hello').textContent='Olá, '+u.name.split(' ')[0];toast('Perfil salvo na prévia.');
 }
 async function setPhoto(input){
-  const f=input.files?.[0];if(!f||!f.type.startsWith('image/'))return;
+  const f=input.files?.[0];if(!f)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>5*1024*1024){
+    toast('Selecione JPG, PNG ou WebP de até 5 MB.');return;
+  }
   if(CLOUD){
     const {data:{user}}=await db.auth.getUser();if(!user)return;
-    const path=`${user.id}/avatar-${crypto.randomUUID()}.${(f.type.split('/')[1]||'png').replace(/[^a-z0-9]/gi,'')}`;
-    const {error}=await db.storage.from('ap-avatars').upload(path,f,{contentType:f.type});if(error){toast(error.message);return}
-    const url=db.storage.from('ap-avatars').getPublicUrl(path).data.publicUrl;
-    const {error:e2}=await db.from('ap_profiles').update({avatar_url:url}).eq('user_id',user.id);
-    if(e2){toast(e2.message);return}
-    cloudUser.profile.photo=url;setPhotoUI(url);return;
+    const ext=f.type==='image/jpeg'?'jpg':f.type==='image/png'?'png':'webp';
+    const path=`${user.id}/avatar-${crypto.randomUUID()}.${ext}`;
+    const {error}=await db.storage.from('ap-avatars').upload(path,f,{contentType:f.type});
+    if(error){toast('Não foi possível enviar foto: '+error.message);return}
+    const {error:e2}=await db.from('ap_profiles').update({avatar_url:path}).eq('user_id',user.id);
+    if(e2){await db.storage.from('ap-avatars').remove([path]);toast('Não foi possível salvar a foto.');return}
+    const signed=await apPrivateAvatarUrl(path);
+    cloudUser.profile.photo=signed;setPhotoUI(signed);return;
   }
   const result=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});
   const us=users(),u=us[current()];u.profile={...u.profile,photo:result};us[current()]=u;saveUsers(us);setPhotoUI(result);
