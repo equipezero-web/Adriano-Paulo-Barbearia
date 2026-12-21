@@ -30,16 +30,18 @@ async function readOperational(){
   workdays=queries[2].data||[];
   closures=queries[3].data||[];
   const active=catalog.filter(s=>s.active).map(s=>({id:Number(s.id),name:s.name,price:Number(s.price),duration:Number(s.duration)}));
-  if(!active.length)throw Error('Nenhum serviço ativo foi configurado.');
   // Reaproveita a lista da aplicação; o servidor continua sendo a fonte de preços e duração.
+  // O ADM deve continuar capaz de reativar serviços mesmo se todos estiverem inativos.
   services.splice(0,services.length,...active);
   state.services=state.services.map(s=>{
     const fresh=active.find(x=>x.id===s.id);
     return fresh?{id:fresh.id,n:fresh.name,p:fresh.price,duration:fresh.duration}:null;
   }).filter(Boolean);
-  catalogReady=true;
-  window.apCatalogReady=true;
+  catalogReady=active.length>0;
+  window.apCatalogReady=catalogReady;
   renderServices();
+  document.querySelectorAll('[data-sid]').forEach(el=>
+    el.classList.toggle('selected',state.services.some(x=>x.id===Number(el.dataset.sid))));
   const total=state.services.reduce((sum,s)=>sum+s.p,0);
   $('total').textContent=money(total);
   $('durationTotal').textContent=state.services.length?'Duração estimada: '+durationOf(state.services)+' minutos':'Duração estimada';
@@ -325,6 +327,14 @@ async function checkReminders(){
   }
 }
 window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkReminders();});
+window.addEventListener('DOMContentLoaded',()=>{
+  // Elimina credenciais de demonstração antigas que não devem permanecer em produção.
+  if(typeof CLOUD!=='undefined'&&CLOUD&&typeof PREVIEW!=='undefined'&&!PREVIEW){
+    for(const key of ['mh_users','mh_admin','mh_reception','ap_preview_role']){
+      try{localStorage.removeItem(key);}catch(e){}
+    }
+  }
+});
 
 window.apShowSession=async function(){
   const x=$('apSessionStatus');if(!x)return;
