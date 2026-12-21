@@ -287,7 +287,7 @@ async function loadNotificationSetting(){
 }
 window.apToggleNotifications=async function(){
   if(!cloud())return notify('Disponível após conectar sua conta.');
-  const {data:{user}}=await db.auth.getUser();if(!user)return notify('Entre em sua conta para ativar.');
+  // Safari/iOS exige que a permissão seja solicitada durante o clique do usuário.
   const enabling=!notificationsEnabled;
   let browserPermission='';
   if(enabling&&'Notification' in window){
@@ -296,6 +296,7 @@ window.apToggleNotifications=async function(){
       if(browserPermission==='default')browserPermission=await Notification.requestPermission();
     }catch(e){browserPermission='unsupported';}
   }
+  const {data:{user}}=await db.auth.getUser();if(!user)return notify('Entre em sua conta para ativar.');
   const {error}=await db.from('ap_notification_settings')
     .upsert({user_id:user.id,reminders_enabled:enabling,updated_at:new Date().toISOString()},{onConflict:'user_id'});
   if(error)return notify('Não foi possível salvar sua preferência.');
