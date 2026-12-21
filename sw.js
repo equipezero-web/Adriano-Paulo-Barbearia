@@ -1,5 +1,5 @@
-const CACHE_NAME='adriano-v31-install-profile-20261220';
-const ASSETS=['./','./index.html','./manifest.json','./config.js','./icon-192.jpg','./icon-maskable-512.png'];
+const CACHE_NAME='adriano-v32-client-agenda-privacy-20261220';
+const ASSETS=['./','./index.html','./manifest.json','./config.js','./ap-upgrades.js','./privacidade.html','./icon-192.jpg','./icon-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(CACHE_NAME)
     .then(c=>c.addAll(ASSETS.map(path=>new Request(path,{cache:'reload'}))))
